@@ -1,0 +1,124 @@
+/* ==========================================================================
+   "Wow" preview layer (branch wow-preview only): darshan intro, scroll story,
+   aarti, moon of the tithi, sparkles. Loaded after theme2.css on the home page.
+   Everything here is extra: remove the two <link>/<script> lines and the site is as before.
+   ========================================================================== */
+@property --wow-r { syntax: "<length-percentage>"; inherits: false; initial-value: 0%; }
+
+/* ---------- 1. darshan intro ---------- */
+html.wow-intro-on, html.wow-intro-on body { overflow: hidden; }
+#wow-intro {
+  position: fixed; inset: 0; z-index: 10050; display: grid; place-items: center; cursor: pointer;
+  background: radial-gradient(circle at 50% 46%, #2A1D52 0%, #140D28 48%, #07040E 100%);
+  -webkit-mask: radial-gradient(circle at 50% 46%, transparent var(--wow-r), #000 calc(var(--wow-r) + 1.5%));
+          mask: radial-gradient(circle at 50% 46%, transparent var(--wow-r), #000 calc(var(--wow-r) + 1.5%));
+}
+#wow-intro.open { animation: wow-iris 1.25s cubic-bezier(.7, 0, .2, 1) forwards; }
+@keyframes wow-iris { to { --wow-r: 150%; } }
+.wow-rays {
+  position: absolute; left: 50%; top: 46%; width: 190vmax; height: 190vmax; translate: -50% -50%; opacity: 0;
+  background: repeating-conic-gradient(from 0deg, rgba(232, 213, 160, .16) 0deg 2.2deg, transparent 2.2deg 11.25deg);
+  -webkit-mask: radial-gradient(circle, #000 0%, rgba(0, 0, 0, .55) 18%, transparent 46%);
+          mask: radial-gradient(circle, #000 0%, rgba(0, 0, 0, .55) 18%, transparent 46%);
+  animation: wow-rays-in 1.6s .9s ease-out forwards, wow-spin 60s linear infinite;
+}
+@keyframes wow-rays-in { to { opacity: 1; } }
+@keyframes wow-spin { to { rotate: 360deg; } }
+.wow-halo {
+  position: absolute; left: 50%; top: 46%; width: 46vmin; height: 46vmin; translate: -50% -50%; border-radius: 50%; opacity: 0; scale: .3;
+  background: radial-gradient(circle, rgba(255, 214, 140, .55) 0%, rgba(232, 160, 60, .18) 38%, transparent 68%);
+  animation: wow-halo 1.8s .75s cubic-bezier(.2, .8, .2, 1) forwards;
+}
+@keyframes wow-halo { to { opacity: 1; scale: 1; } }
+.wow-in-box { position: relative; display: grid; justify-items: center; gap: 22px; translate: 0 2vh; }
+.wow-diya { width: 132px; height: auto; overflow: visible; filter: drop-shadow(0 6px 18px rgba(0, 0, 0, .6)); }
+.wow-flame { transform-box: fill-box; transform-origin: 50% 100%; scale: 0; animation: wow-light .9s .35s cubic-bezier(.3, 1.6, .5, 1) forwards, wow-flick 1.6s 1.25s ease-in-out infinite; }
+@keyframes wow-light { to { scale: 1; } }
+@keyframes wow-flick { 0%, 100% { scale: 1 1; rotate: -2deg; } 30% { scale: .94 1.07; rotate: 2deg; } 60% { scale: 1.04 .95; rotate: -1deg; } }
+.wow-flame-glow { opacity: 0; animation: wow-rays-in .8s .5s ease-out forwards; }
+.wow-jj { margin: 0; font-family: "Tiro Devanagari Hindi", "Noto Serif Devanagari", serif; font-size: clamp(1.9rem, 6.4vw, 3.3rem); color: #F3E3B4; letter-spacing: normal; text-shadow: 0 0 22px rgba(232, 180, 90, .55); white-space: nowrap; }
+.wow-jj span { display: inline-block; opacity: 0; filter: blur(10px); translate: 0 14px; animation: wow-letter .7s cubic-bezier(.2, .8, .2, 1) forwards; animation-delay: calc(1.15s + var(--i) * .07s); }
+@keyframes wow-letter { to { opacity: 1; filter: blur(0); translate: 0 0; } }
+.wow-skip { position: absolute; bottom: max(22px, env(safe-area-inset-bottom)); left: 0; right: 0; text-align: center; font: 500 .78rem/1 Inter, Mukta, sans-serif; color: rgba(243, 227, 180, .55); opacity: 0; animation: wow-rays-in .6s 1.6s forwards; }
+
+/* ---------- 2. scroll story ---------- */
+.wow-progress { position: fixed; left: 0; top: 0; height: 3px; width: 100%; z-index: 10020; pointer-events: none; transform-origin: 0 50%; scale: var(--p, 0) 1;
+  background: linear-gradient(90deg, #8F7033, #E8D5A0 70%, #FFF3CF); box-shadow: 0 0 12px rgba(232, 200, 120, .8); }
+.hero2 .h2-murti { translate: 0 calc(var(--wow-sy, 0) * .22px); scale: calc(1 + var(--wow-sy, 0) * .00028); will-change: translate, scale; }
+.hero2 .h2-mandala { rotate: calc(var(--wow-sy, 0) * .06deg); }
+.hero2 .h2-inner > :not(.h2-murti) { opacity: calc(1 - var(--wow-sy, 0) / 520); }
+/* section titles draw a gold line when they come in */
+.wow-story .section-head h2 { position: relative; }
+.wow-story .section-head h2::after { content: ""; position: absolute; left: 50%; bottom: -10px; width: 120px; height: 2px; translate: -50% 0; scale: 0 1;
+  background: linear-gradient(90deg, transparent, #C9A961, transparent); transition: scale 1.1s .25s var(--ease); }
+.wow-story .section-head.wow-seen h2::after { scale: 1 1; }
+/* 3D tilt + soft glare on cards (mouse / pen only) */
+.wow-tilt { transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)); transition: transform .5s var(--ease); transform-style: preserve-3d; }
+.wow-tilt.wow-tilting { transition: transform .08s linear; }
+.wow-tilt::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .4s;
+  background: radial-gradient(circle at var(--gx, 50%) var(--gy, 50%), rgba(255, 244, 214, .35), transparent 55%); mix-blend-mode: soft-light; }
+.wow-tilt.wow-tilting::after { opacity: 1; }
+/* gold shimmer on the mandir name */
+.hero2 h1.wow-shine { background: linear-gradient(100deg, #F6EDD8 0%, #F6EDD8 38%, #FFE6A6 48%, #FFFFFF 50%, #FFE6A6 52%, #F6EDD8 62%, #F6EDD8 100%) 0 0 / 260% 100%;
+  -webkit-background-clip: text; background-clip: text; color: transparent; animation: wow-shine 7s 1.5s ease-in-out infinite; }
+@keyframes wow-shine { 0% { background-position: 100% 0; } 40%, 100% { background-position: 0 0; } }
+
+/* ---------- 3. aarti ---------- */
+.wow-aarti-row { display: flex; justify-content: center; margin: -1rem 0 1.6rem; }
+.wow-aarti-btn { display: inline-flex; align-items: center; gap: .55em; padding: .7em 1.5em; border-radius: 999px; cursor: pointer; font: inherit; font-size: 1rem;
+  color: #FFF1CC; background: radial-gradient(circle at 30% 30%, rgba(255, 190, 90, .28), rgba(12, 8, 22, .35)); border: 1px solid rgba(255, 205, 120, .55);
+  box-shadow: 0 0 0 0 rgba(255, 190, 90, .45); animation: wow-breathe 3.2s ease-in-out infinite; transition: transform .3s var(--ease), background .3s; }
+.wow-aarti-btn:hover { transform: translateY(-2px); background: radial-gradient(circle at 30% 30%, rgba(255, 190, 90, .42), rgba(12, 8, 22, .3)); }
+.wow-aarti-btn:disabled { cursor: default; opacity: .75; animation: none; }
+.wow-aarti-btn svg { width: 1.35em; height: 1.35em; }
+@keyframes wow-breathe { 0%, 100% { box-shadow: 0 0 0 0 rgba(255, 190, 90, .0), 0 0 18px -4px rgba(255, 190, 90, .5); } 50% { box-shadow: 0 0 0 8px rgba(255, 190, 90, .08), 0 0 30px -2px rgba(255, 190, 90, .7); } }
+.wow-thali { position: absolute; left: 0; top: 0; width: 86px; height: 86px; margin: -43px 0 0 -43px; z-index: 6; pointer-events: none; opacity: 0; transition: opacity .6s; filter: drop-shadow(0 8px 14px rgba(0, 0, 0, .5)); }
+.wow-thali.on { opacity: 1; }
+.hero2 .h2-glow { transition: opacity 1.2s, scale 1.2s; }
+.hero2.wow-aarti-live .h2-glow { opacity: 1 !important; scale: 1.25; filter: brightness(1.35) saturate(1.2); }
+.hero2.wow-aarti-live .h2-img { filter: drop-shadow(0 0 28px rgba(255, 200, 110, .75)) brightness(1.06); transition: filter 1.2s; }
+.wow-toast { position: fixed; left: 50%; bottom: 96px; z-index: 10030; translate: -50% 20px; opacity: 0; pointer-events: none; padding: .75em 1.4em; border-radius: 999px;
+  background: rgba(20, 13, 38, .92); color: #F3E3B4; border: 1px solid rgba(232, 213, 160, .45); font-size: 1rem; box-shadow: 0 14px 40px -12px rgba(0, 0, 0, .7); transition: opacity .5s, translate .5s var(--ease); white-space: nowrap; }
+.wow-toast.on { opacity: 1; translate: -50% 0; }
+
+/* ---------- 4. moon of the tithi ---------- */
+.wow-moon-sec { position: relative; overflow: hidden; padding: clamp(56px, 9vw, 110px) 0; color: #F3EAD3;
+  background: radial-gradient(ellipse at 30% 40%, #2A1F48 0%, #160F2C 45%, #0C0816 100%); }
+.wow-moon-sec::before { content: ""; position: absolute; inset: 0; pointer-events: none; opacity: .55;
+  background-image: radial-gradient(1px 1px at 12% 22%, #fff 60%, transparent), radial-gradient(1px 1px at 78% 18%, #fff 60%, transparent), radial-gradient(1.5px 1.5px at 64% 72%, #ffe9b0 60%, transparent), radial-gradient(1px 1px at 32% 82%, #fff 60%, transparent), radial-gradient(1px 1px at 90% 56%, #fff 60%, transparent), radial-gradient(1.5px 1.5px at 46% 12%, #fff 60%, transparent), radial-gradient(1px 1px at 6% 64%, #ffe9b0 60%, transparent);
+  animation: wow-twinkle 5s ease-in-out infinite alternate; }
+@keyframes wow-twinkle { to { opacity: .2; } }
+.wow-moon > * { min-width: 0; }
+.wow-moon { display: grid; grid-template-columns: minmax(220px, 360px) minmax(0, 1fr); gap: clamp(28px, 6vw, 80px); align-items: center; position: relative; }
+.wow-moon-orb { position: relative; aspect-ratio: 1; }
+.wow-moon-orb svg { width: 100%; height: 100%; overflow: visible; }
+.wow-moon-orb::before { content: ""; position: absolute; inset: -18%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 236, 190, calc(var(--lit, .5) * .34)) 0%, transparent 62%); }
+.wow-moon-eye { font-family: Cinzel, serif; font-size: .78rem; letter-spacing: .24em; text-transform: uppercase; color: #C9A961; margin: 0 0 .6rem; }
+html[lang="hi"] .wow-moon-eye { font-family: inherit; font-size: 1rem; letter-spacing: normal; }
+.wow-moon h2 { margin: 0 0 .5rem; color: #FAF4E4; font-size: clamp(1.7rem, 4vw, 2.6rem); line-height: 1.25; }
+.wow-moon-meta { margin: 0 0 1.6rem; color: #CDBF9E; font-size: 1.05rem; }
+.wow-moon-meta b { color: #E8D5A0; font-weight: 600; }
+.wow-strip { display: grid; grid-template-columns: repeat(15, minmax(0, 1fr)); gap: 6px; max-width: 560px; margin: 0 0 1.5rem; }
+.wow-strip i { position: relative; aspect-ratio: 1; display: block; }
+.wow-strip svg { width: 100%; height: 100%; display: block; }
+.wow-strip i.wow-mk::after { content: ""; position: absolute; left: 50%; bottom: -7px; width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: #C9A961; }
+.wow-strip i.wow-now { outline: 1.5px solid #E8D5A0; outline-offset: 3px; border-radius: 50%; box-shadow: 0 0 14px rgba(232, 213, 160, .6); }
+.wow-next { display: inline-flex; flex-wrap: wrap; gap: .4em .9em; align-items: baseline; padding: .8em 1.2em; border-radius: 14px; border: 1px solid rgba(232, 213, 160, .3); background: rgba(255, 255, 255, .03); }
+.wow-next b { color: #E8D5A0; }
+.wow-next a { color: #E8D5A0; }
+@media (max-width: 700px) {
+  .wow-moon { grid-template-columns: minmax(0, 1fr); text-align: center; justify-items: center; }
+  .wow-moon-orb { width: min(64vw, 260px); }
+  .wow-strip { gap: 3px; margin-left: auto; margin-right: auto; width: 100%; }
+  .wow-moon-txt, .wow-moon > div:last-child { width: 100%; }
+}
+
+/* ---------- 5. effects canvas (sparkles, aarti embers, petals) ---------- */
+#wow-fx { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 10010; pointer-events: none; }
+
+/* ---------- no motion for those who asked for less ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .hero2 .h2-murti, .hero2 .h2-mandala { translate: none; scale: none; rotate: none; }
+  .hero2 h1.wow-shine, .wow-aarti-btn, .wow-moon-sec::before { animation: none; }
+  .wow-tilt { transform: none; }
+}
