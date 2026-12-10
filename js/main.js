@@ -2676,7 +2676,7 @@
   };
   /* website settings that the Sheet's "Website Settings" tab may change (a copy of data.js is kept to start from each time) */
   var CS_SET_KEYS = ["social", "phone", "whatsapp", "email", "addressLines", "mapLink", "mapEmbed", "heroLine", "heroInvocation", "tagline", "heroPetals", "heroButtons",
-    "hideMenu", "hideHome", "hideVisitTabs", "dharmshalaSoon", "appIntro", "appInstall", "notify", "slideshow", "audio", "albumOrder", "karyakramPastDays",
+    "hideMenu", "hideHome", "hideVisitTabs", "dharmshalaSoon", "appIntro", "wow", "appInstall", "notify", "slideshow", "audio", "albumOrder", "karyakramPastDays",
     "bhaktamarKaryakram", "bhaktamarTime", "youtubeChannelId", "ai"];
   var CS_BASE = null, csRows = {}, hashMissed = false;
   function csClone(v) { try { return JSON.parse(JSON.stringify(v)); } catch (e) { return v; } }
@@ -2948,6 +2948,12 @@
     if ((n = csNames(kv, "hide_visit_tabs"))) S.hideVisitTabs = n;
     if ((f = csFlag(kv, "dharmshala_soon")) != null) S.dharmshalaSoon = f;
     if ((f = csFlag(kv, "app_intro")) != null) S.appIntro = f;
+    var wo = csClone(S.wow) || {};
+    if ((f = csFlag(kv, "wow_deep")) != null) wo.deep = f;
+    if ((f = csFlag(kv, "wow_aarti")) != null) wo.aarti = f;
+    if ((f = csFlag(kv, "wow_moon")) != null) wo.moon = f;
+    if ((f = csFlag(kv, "wow_timeline_line")) != null) wo.timelineLine = f;
+    S.wow = wo;
     var ai = S.appInstall === false ? { popup: false, footerButton: false } : (csClone(S.appInstall) || {});
     if ((f = csFlag(kv, "app_footer_button")) != null) ai.footerButton = f;
     if ((f = csFlag(kv, "app_popup")) != null) ai.popup = f;
@@ -3191,6 +3197,7 @@
       case "daan": renderDaan(); break;
       case "visit": renderVisit(); break;
     }
+    if (window.WOW_RENDER) window.WOW_RENDER();   /* the extra home / timeline effects (js/wow.js), shown or hidden by the Sheet */
     if (firstRender) {
       firstRender = false;
       if (location.hash.length > 1) {
