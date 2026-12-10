@@ -159,7 +159,8 @@ window.SITE = {
   //   aarti: "आरती करें" button on Home (a diya plate goes round the murti)
   //   moon: "आज का चंद्रमा" section on Home (today's moon, its tithi and the next ashtami / chaturdashi)
   //   timelineLine: on the Timeline page the gold line fills as you scroll down
-  wow: { deep: true, aarti: true, moon: true, timelineLine: true },
+  //   progress: a thin gold line at the very top grows as you read down the page
+  wow: { deep: true, aarti: true, moon: true, timelineLine: true, progress: true },
 
   // "Add as an app" (PWA). A pop-up offers it to visitors who have not added the app; the footer button is always there.
   //   popup: false            -> no pop-up (people can still add the app from the footer button or their browser menu)

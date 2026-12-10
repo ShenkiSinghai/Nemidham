@@ -2953,6 +2953,7 @@
     if ((f = csFlag(kv, "wow_aarti")) != null) wo.aarti = f;
     if ((f = csFlag(kv, "wow_moon")) != null) wo.moon = f;
     if ((f = csFlag(kv, "wow_timeline_line")) != null) wo.timelineLine = f;
+    if ((f = csFlag(kv, "wow_progress")) != null) wo.progress = f;
     S.wow = wo;
     var ai = S.appInstall === false ? { popup: false, footerButton: false } : (csClone(S.appInstall) || {});
     if ((f = csFlag(kv, "app_footer_button")) != null) ai.footerButton = f;

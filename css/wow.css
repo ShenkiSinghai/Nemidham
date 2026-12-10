@@ -72,6 +72,10 @@ html[lang="hi"] .wow-moon-eye { font-family: inherit; font-size: 1rem; letter-sp
 .wow-tl-line { position: absolute; left: 50%; top: 0; width: 1px; height: calc(var(--tlp, 0) * 100%); pointer-events: none; background: linear-gradient(transparent, var(--gold) 8%, var(--gold)); }
 @media (max-width: 760px) { .wow-tl-line { left: 14px; } }
 
+/* ---------- thin gold line at the top: how far down the page you have read ---------- */
+.wow-progress { position: fixed; left: 0; top: 0; z-index: 10020; width: 100%; height: 3px; pointer-events: none; transform-origin: 0 50%; scale: var(--p, 0) 1;
+  background: linear-gradient(90deg, #8B3A14, #C4541F 45%, #C9A961); box-shadow: 0 1px 3px rgba(43, 24, 16, .35); }
+
 /* ---------- less motion for those who asked for it ---------- */
 @media (prefers-reduced-motion: reduce) {
   .wow-btn, .wow-moon-sec::before, .wow-btn .wow-flame, .wow-deeps .lit .wow-flame, .wow-thali .wow-flick { animation: none; }

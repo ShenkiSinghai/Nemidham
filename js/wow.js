@@ -1,6 +1,7 @@
 /* Extra effects (branch wow-preview): "दीप प्रज्वलित करें" (5 diyas), "आरती करें" (a diya plate round the murti),
    "आज का चंद्रमा" section on Home, and the gold line that fills on the Timeline page.
-   Each one is shown or hidden by SITE.wow in js/data.js, or the Sheet rows wow_deep / wow_aarti / wow_moon / wow_timeline_line.
+   and the thin gold reading line at the top of the page.
+   Each one is shown or hidden by SITE.wow in js/data.js, or the Sheet rows wow_deep / wow_aarti / wow_moon / wow_timeline_line / wow_progress.
    main.js calls window.WOW_RENDER() after every render (first load, Sheet data, language change). */
 (function () {
   "use strict";
@@ -215,6 +216,16 @@
     var r = tl.getBoundingClientRect(); line.style.setProperty("--tlp", Math.max(0, Math.min(1, (innerHeight * .62 - r.top) / r.height)).toFixed(4));
   }
 
-  window.WOW_RENDER = function () { buttons(); moon(); timeline(); };
+  /* ---------- thin gold line at the very top that grows as you read down the page ---------- */
+  var pbar = null, pBound = false;
+  function progress() {
+    if (!ON("progress")) { if (pbar) { pbar.remove(); pbar = null; } return; }
+    if (!pbar) { pbar = document.createElement("div"); pbar.className = "wow-progress"; pbar.setAttribute("aria-hidden", "true"); document.body.appendChild(pbar); }
+    pUpd();
+    if (!pBound) { pBound = true; var tk = false; addEventListener("scroll", function () { if (!tk) { tk = true; requestAnimationFrame(function () { tk = false; pUpd(); }); } }, { passive: true }); addEventListener("resize", pUpd); }
+  }
+  function pUpd() { if (!pbar) return; var max = document.documentElement.scrollHeight - innerHeight; pbar.style.setProperty("--p", max > 0 ? Math.min(1, scrollY / max).toFixed(4) : 0); }
+
+  window.WOW_RENDER = function () { buttons(); moon(); timeline(); progress(); };
   if (document.readyState !== "loading") setTimeout(window.WOW_RENDER, 0); else document.addEventListener("DOMContentLoaded", function () { setTimeout(window.WOW_RENDER, 0); });
 })();
