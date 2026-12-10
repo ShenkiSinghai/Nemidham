@@ -6,10 +6,10 @@
   var FINE = window.matchMedia("(pointer: fine)").matches;
   function L() { return H.lang === "en" ? "en" : "hi"; }
   var TXT = {
-    hi: { jj: "॥ जय जिनेन्द्र ॥", skip: "छोड़ने के लिए छुएँ", aarti: "आरती करें", aartiOn: "आरती हो रही है…", done: "🙏 आरती सम्पन्न · जय जिनेन्द्र",
+    hi: { jj: "॥ जय जिनेन्द्र ॥", skip: "छोड़ने के लिए छुएँ", aarti: "आरती करें", deep: "दीप प्रज्वलित करें", deepAgain: "फिर से दीप जलाएँ", deepDone: "🪔 दीप प्रज्वलित · जय जिनेन्द्र", aartiOn: "आरती हो रही है…", done: "🙏 आरती सम्पन्न · जय जिनेन्द्र",
       moonEye: "आज का चंद्रमा", lit: "चंद्र कला", wax: "बढ़ता चंद्र", wane: "घटता चंद्र", next: "अगली", in: "दिन में", today: "आज", tomorrow: "कल",
       ash: "अष्टमी", chat: "चतुर्दशी", cal: "पूरा कैलेंडर देखें →", tith: ["प्रतिपदा", "द्वितीया", "तृतीया", "चतुर्थी", "पंचमी", "षष्ठी", "सप्तमी", "अष्टमी", "नवमी", "दशमी", "एकादशी", "द्वादशी", "त्रयोदशी", "चतुर्दशी"], sk: ["शुक्ल", "कृष्ण"], pur: "पूर्णिमा", ama: "अमावस्या" },
-    en: { jj: "॥ Jai Jinendra ॥", skip: "Tap to skip", aarti: "Do the aarti", aartiOn: "Aarti in progress…", done: "🙏 Aarti complete · Jai Jinendra",
+    en: { jj: "॥ Jai Jinendra ॥", skip: "Tap to skip", aarti: "Do the aarti", deep: "Light the diyas", deepAgain: "Light them again", deepDone: "🪔 Diyas lit · Jai Jinendra", aartiOn: "Aarti in progress…", done: "🙏 Aarti complete · Jai Jinendra",
       moonEye: "Today's moon", lit: "Moon lit", wax: "waxing", wane: "waning", next: "Next", in: "days away", today: "today", tomorrow: "tomorrow",
       ash: "Ashtami", chat: "Chaturdashi", cal: "See the full calendar →", tith: ["Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami", "Ashtami", "Navami", "Dashami", "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi"], sk: ["Shukla", "Krishna"], pur: "Purnima", ama: "Amavasya" }
   };
@@ -64,17 +64,20 @@
     /* Devanagari letters with matras must stay joined: split on grapheme clusters where the browser can */
     if (window.Intl && Intl.Segmenter) letters = Array.from(new Intl.Segmenter(L(), { granularity: "grapheme" }).segment(jj), function (s) { return s.segment; });
     var o = document.createElement("div"); o.id = "wow-intro"; o.setAttribute("role", "presentation");
-    o.innerHTML = '<div class="wow-rays"></div><div class="wow-halo"></div><div class="wow-in-box">' + diya(132, "wow-diya") +
+    o.innerHTML = '<div class="wow-door l"><span class="wow-ring"></span></div><div class="wow-door r"><span class="wow-ring"></span></div><div class="wow-seam"></div><div class="wow-light"></div><div class="wow-in-box">' + diya(132, "wow-diya") +
       '<p class="wow-jj">' + letters.map(function (c, i) { return '<span style="--i:' + i + '">' + (c === " " ? "&nbsp;" : c) + "</span>"; }).join("") + '</p></div><p class="wow-skip">' + T("skip") + "</p>";
     document.body.appendChild(o); H.classList.add("wow-intro-on");
     var gone = false;
+    /* the diya lights, "Jai Jinendra" comes, light glows in the gap of the doors, then the doors swing open */
+    var tg = setTimeout(function () { o.classList.add("glow"); }, 2300);
     function open() {
-      if (gone) return; gone = true; o.classList.add("open"); H.classList.remove("wow-intro-on");
-      var r = o.getBoundingClientRect(); sparkle(r.width / 2, r.height * .46, 40, 9);
-      setTimeout(function () { o.remove(); }, 1300);
+      if (gone) return; gone = true; clearTimeout(tg); o.classList.add("glow", "open"); H.classList.remove("wow-intro-on");
+      var r = o.getBoundingClientRect(); sparkle(r.width / 2, r.height * .46, 46, 9);
+      bell(0, .16);
+      setTimeout(function () { o.remove(); }, 1800);
     }
     o.addEventListener("click", open); addEventListener("keydown", open, { once: true });
-    setTimeout(open, 3400);
+    setTimeout(open, 3600);
   }
   function diya(w, cls) {
     return '<svg class="' + cls + '" width="' + w + '" viewBox="0 0 120 110" aria-hidden="true"><defs>' +
@@ -108,6 +111,12 @@
       document.querySelectorAll(".section-head").forEach(function (h) { io.observe(h); });
     }
     var h1 = document.getElementById("hero-name"); if (h1 && !RM) h1.classList.add("wow-shine");
+    var bg = hero && hero.querySelector(".h2-bg");
+    if (bg && !bg.querySelector(".wow-shikhar")) {
+      var rays = document.createElement("div"); rays.className = "wow-hrays"; bg.appendChild(rays);
+      var sk = document.createElement("div"); sk.className = "wow-shikhar";
+      sk.innerHTML = shikhar("s1", 1) + shikhar("s2", 2) + shikhar("s3", 3); bg.appendChild(sk);
+    }
     /* tilt cards with the mouse */
     if (FINE && !RM) {
       document.addEventListener("pointermove", function (e) {
@@ -128,6 +137,26 @@
       }, { passive: true });
       document.addEventListener("pointerdown", function (e) { if (!e.target.closest("#wow-intro")) sparkle(e.clientX, e.clientY, 10, 5); }, { passive: true });
     }
+  }
+
+  /* line drawing of a Nagara mandir: main shikhar with amalaka, kalash and flag, two smaller shikhars and mandap domes */
+  function tower(cx, base, w, h) {
+    var hw = w / 2, top = base - h, ny = top + h * .1;
+    var d = "M" + (cx - hw) + "," + base + " C" + (cx - hw) + "," + (base - h * .55) + " " + (cx - w * .22) + "," + (top + h * .2) + " " + (cx - w * .1) + "," + ny +
+      " L" + (cx + w * .1) + "," + ny + " C" + (cx + w * .22) + "," + (top + h * .2) + " " + (cx + hw) + "," + (base - h * .55) + " " + (cx + hw) + "," + base + "Z";
+    var lines = "";
+    for (var i = 1; i < 6; i++) { var y = base - h * .9 * i / 6, k = Math.pow(1 - i / 6.6, .55); lines += '<path d="M' + (cx - hw * k).toFixed(1) + "," + y.toFixed(1) + " L" + (cx + hw * k).toFixed(1) + "," + y.toFixed(1) + '"/>'; }
+    var am = '<ellipse cx="' + cx + '" cy="' + (ny - w * .05) + '" rx="' + (w * .16) + '" ry="' + (w * .055) + '"/>';
+    var kal = '<path d="M' + (cx - w * .05) + "," + (ny - w * .1) + " q" + (w * .05) + "," + (-w * .14) + " " + (w * .1) + ",0 Z" + '"/>';
+    var flag = '<path d="M' + cx + "," + (ny - w * .2) + " l0," + (-w * .32) + " l" + (w * .2) + "," + (w * .08) + " l" + (-w * .2) + "," + (w * .08) + '"/>';
+    return '<path d="' + d + '"/>' + lines + am + kal + flag;
+  }
+  function shikhar(cls, layer) {
+    var W = 1200, Hh = 520, b = Hh, g = "";
+    if (layer === 1) g = tower(600, b, 300, 470) + tower(330, b, 170, 270) + tower(870, b, 170, 270) + '<path d="M120,' + b + " Q200," + (b - 150) + " 280," + b + 'Z"/><path d="M920,' + b + " Q1000," + (b - 150) + " 1080," + b + 'Z"/>';
+    else if (layer === 2) g = tower(180, b, 200, 330) + tower(1020, b, 200, 330) + '<path d="M0,' + b + " L1200," + b + '"/>';
+    else g = tower(40, b, 220, 300) + tower(1160, b, 220, 300) + '<rect x="0" y="' + (b - 40) + '" width="1200" height="40"/>';
+    return '<svg class="' + cls + '" viewBox="0 0 ' + W + " " + Hh + '" preserveAspectRatio="xMidYMax meet" aria-hidden="true"><g fill="rgba(201,169,97,.10)" stroke="#E8D5A0" stroke-width="1.6" stroke-linejoin="round">' + g + "</g></svg>";
   }
 
   /* ======================= 3. aarti ======================= */
@@ -153,9 +182,10 @@
   function aartiButton() {
     var ctas = document.getElementById("hero-ctas"); if (!ctas || document.querySelector(".wow-aarti-row")) return;
     var row = document.createElement("div"); row.className = "wow-aarti-row";
-    row.innerHTML = '<button type="button" class="wow-aarti-btn">' + diya(22, "wow-mini") + "<span>" + T("aarti") + "</span></button>";
+    row.innerHTML = '<button type="button" class="wow-aarti-btn wow-deep-btn">' + diya(22, "wow-mini") + "<span>" + T("deep") + '</span></button><button type="button" class="wow-aarti-btn wow-arti-btn">' + diya(22, "wow-mini2") + "<span>" + T("aarti") + "</span></button>";
     ctas.parentNode.insertBefore(row, ctas.nextSibling);
-    var btn = row.querySelector("button"); btn.addEventListener("click", function () { doAarti(btn); });
+    var btn = row.querySelector(".wow-arti-btn"); btn.addEventListener("click", function () { doAarti(btn); });
+    var db = row.querySelector(".wow-deep-btn"); db.addEventListener("click", function () { doDeep(db); });
   }
   function doAarti(btn) {
     if (aartiOn) return;
@@ -190,6 +220,25 @@
       toast(T("done"));
       aartiOn = false; btn.disabled = false; btn.querySelector("span").textContent = T("aarti");
     }
+  }
+  /* five diyas under the murti light one after another */
+  var deepBusy = false;
+  function doDeep(btn) {
+    if (deepBusy) return; deepBusy = true;
+    var fig = document.getElementById("hero-murti"); if (!fig) return;
+    var fr = fig.getBoundingClientRect(); if (fr.top < 60 || fr.bottom > innerHeight) scrollTo({ top: scrollY + fr.top - innerHeight * .18, behavior: RM ? "auto" : "smooth" });
+    var row = document.querySelector(".wow-deeps");
+    if (!row) { row = document.createElement("div"); row.className = "wow-deeps"; row.innerHTML = [1, 2, 3, 4, 5].map(function (i) { return '<span>' + diya(52, "wow-d" + i) + "</span>"; }).join(""); fig.parentNode.insertBefore(row, fig.nextSibling); }
+    else row.querySelectorAll("span").forEach(function (s) { s.classList.remove("lit"); });
+    requestAnimationFrame(function () { row.classList.add("on"); });
+    var spans = row.querySelectorAll("span");
+    spans.forEach(function (sp, i) {
+      setTimeout(function () {
+        sp.classList.add("lit"); bell(0, .07);
+        var r = sp.getBoundingClientRect(); sparkle(r.left + r.width / 2, r.top + r.height * .25, 14, 4);
+        if (i === spans.length - 1) { setTimeout(function () { if (!RM) petals(innerWidth < 600 ? 50 : 90); toast(T("deepDone")); btn.querySelector("span").textContent = T("deepAgain"); deepBusy = false; }, 500); }
+      }, 450 + i * (RM ? 150 : 520));
+    });
   }
   function thali() {
     return '<svg viewBox="0 0 120 120" width="86" height="86"><defs>' +
@@ -266,9 +315,30 @@
     io.observe(sec);
   }
 
+  /* ======================= timeline page ======================= */
+  function timeline() {
+    var tl = document.querySelector(".tl"); if (!tl || tl.querySelector(".wow-tl-line")) return;
+    document.body.classList.add("wow-tl");
+    var line = document.createElement("span"); line.className = "wow-tl-line"; line.setAttribute("aria-hidden", "true"); tl.appendChild(line);
+    var tk = false;
+    function upd() { tk = false; var r = tl.getBoundingClientRect(), mid = innerHeight * .62; line.style.setProperty("--tlp", Math.max(0, Math.min(1, (mid - r.top) / r.height)).toFixed(4)); }
+    addEventListener("scroll", function () { if (!tk) { tk = true; requestAnimationFrame(upd); } }, { passive: true }); addEventListener("resize", upd); upd();
+    var items = tl.querySelectorAll(".tl-item");
+    if (RM || !("IntersectionObserver" in window)) { items.forEach(function (i) { i.classList.add("wow-in"); }); return; }
+    var io = new IntersectionObserver(function (es) { es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add("wow-in"); io.unobserve(e.target); var d = e.target.querySelector(".tl-dot"); if (d) { var b = d.getBoundingClientRect(); sparkle(b.left + 7, b.top + 7, 10, 3.5); } } }); }, { threshold: .25, rootMargin: "0px 0px -8% 0px" });
+    items.forEach(function (i) { io.observe(i); });
+  }
+
   /* ======================= start ======================= */
-  intro();
-  function boot() { story(); moon(); aartiButton(); }
+  var HOME = !!document.getElementById("hero");
+  if (HOME) intro();
+  function boot() {
+    if (HOME) { story(); moon(); aartiButton(); return; }
+    /* other pages: progress line, sparks; the timeline when its list appears (it can come later from the Sheet) */
+    story();
+    timeline();
+    if (!document.querySelector(".tl")) { var mo = new MutationObserver(function () { if (document.querySelector(".tl .tl-item")) { mo.disconnect(); timeline(); } }); mo.observe(document.getElementById("main") || document.body, { childList: true, subtree: true }); }
+  }
   /* main.js fills the hero and the tithi chip on DOMContentLoaded; start just after it */
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", function () { setTimeout(boot, 60); }); else setTimeout(boot, 60);
   /* the language switch re-renders texts: rebuild our pieces in the new language */
