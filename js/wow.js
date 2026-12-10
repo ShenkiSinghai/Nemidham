@@ -35,7 +35,10 @@
       if (p.age > p.life) { parts.splice(i, 1); continue; }
       p.vy += (p.g || 0) * dt; p.x += p.vx * dt; p.y += p.vy * dt; if (p.spin) p.rot += p.spin * dt;
       var k = 1 - p.age / p.life; cx.globalAlpha = p.fade ? Math.min(1, k * 2) : k;
-      if (p.kind === "petal") {
+      if (p.drag) { p.vx *= p.drag; p.vy *= p.drag; }
+      if (p.kind === "conf") {
+        cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot); cx.scale(1, Math.cos(p.age * .2)); cx.fillStyle = p.c; cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); cx.restore();
+      } else if (p.kind === "petal") {
         cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot); cx.scale(1, Math.abs(Math.cos(p.rot * 1.7)) * .7 + .3);
         cx.fillStyle = p.c; cx.beginPath(); cx.ellipse(0, 0, p.r, p.r * .55, 0, 0, 6.283); cx.fill(); cx.restore();
       } else {
@@ -226,6 +229,73 @@
   }
   function pUpd() { if (!pbar) return; var max = document.documentElement.scrollHeight - innerHeight; pbar.style.setProperty("--p", max > 0 ? Math.min(1, scrollY / max).toFixed(4) : 0); }
 
-  window.WOW_RENDER = function () { buttons(); moon(); timeline(); progress(); };
+  /* ---------- every inner page: the page title comes in softly, the gold line under the header draws from the middle ---------- */
+  function pageHead() {
+    var ph = document.querySelector(".page-head");
+    if (ph) ph.classList.toggle("wow-ph", ON("pages") && !RM);
+  }
+
+  /* ---------- activity pages (Kids club, Cricket, Trekking, Tirth yatra): a small moving scene in the header,
+     the poster settles in with a shine, the info cards pop in, the ribbon shimmers and a few confetti fly when it is first seen ---------- */
+  var actIO = null, confettiDone = false;
+  function activity() {
+    var on = ON("activity") && document.body.getAttribute("data-page") === "activity";
+    document.body.classList.toggle("wow-act", on);
+    var ph = document.querySelector(".page-head"), old = ph && ph.querySelector(".wow-scene");
+    var kind = document.body.getAttribute("data-activity") || "";
+    if (!on || RM) { if (old) old.remove(); return; }
+    if (ph && !old && SCENES[kind]) { var sc = document.createElement("div"); sc.className = "wow-scene wow-sc-" + kind; sc.setAttribute("aria-hidden", "true"); sc.innerHTML = SCENES[kind](); ph.appendChild(sc); }
+    if (!("IntersectionObserver" in window)) return;
+    if (!actIO) actIO = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return; actIO.unobserve(e.target); e.target.classList.add("wow-seen");
+        if (e.target.classList.contains("act-ribbon") && !confettiDone) { confettiDone = true; var r = e.target.getBoundingClientRect(); confetti(r.left + r.width / 2, r.top + r.height / 2); }
+      });
+    }, { threshold: .3 });
+    document.querySelectorAll(".act-poster, .act-fact, .act-ribbon, .act-sec").forEach(function (el, i) {
+      if (el.hasAttribute("data-wow")) return; el.setAttribute("data-wow", "1");
+      if (el.classList.contains("act-fact")) el.style.setProperty("--wd", (Array.prototype.indexOf.call(el.parentNode.children, el) * 90) + "ms");
+      actIO.observe(el);
+    });
+  }
+  function confetti(x, y) {
+    var cols = ["#E2692B", "#D6407C", "#7A47BD", "#1B93A0", "#F2B43A", "#3BA55C"];
+    for (var i = 0; i < 46; i++) { var a = -Math.PI / 2 + (Math.random() - .5) * 2.4, v = 5 + Math.random() * 6;
+      add({ kind: "conf", x: x, y: y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, g: .22, drag: .985, w: 5 + Math.random() * 5, h: 3 + Math.random() * 4, rot: Math.random() * 6, spin: (Math.random() - .5) * .4, life: 70 + Math.random() * 40, age: 0, fade: true, c: cols[i % cols.length] }); }
+  }
+  /* the little header scenes: thin gold line art with a few soft colours, like the rest of the site */
+  var SCENES = {
+    "kids-club": function () {
+      var b = [[60, 150, "#F2B48A", 0], [120, 120, "#C9A961", 1.2], [180, 160, "#B9A4E8", 2.1], [235, 130, "#8FD3C9", .6], [290, 155, "#F4A6A0", 1.7]];
+      return '<svg viewBox="0 0 340 220">' + b.map(function (q) {
+        return '<g class="wow-balloon" style="--d:' + q[3] + 's"><path d="M' + q[0] + "," + (q[1] + 34) + " q-6,22 4,44 t-2,40" + '" fill="none" stroke="#E8D5A0" stroke-width="1" opacity=".7"/>' +
+          '<ellipse cx="' + q[0] + '" cy="' + q[1] + '" rx="24" ry="30" fill="' + q[2] + '" fill-opacity=".85" stroke="#E8D5A0" stroke-width="1.2"/><path d="M' + (q[0] - 4) + "," + (q[1] + 30) + " l4,6 l4,-6Z" + '" fill="' + q[2] + '"/>' +
+          '<ellipse cx="' + (q[0] - 8) + '" cy="' + (q[1] - 10) + '" rx="5" ry="8" fill="#fff" opacity=".35"/></g>';
+      }).join("") + [[30, 40], [210, 30], [320, 70], [150, 50]].map(function (s, i) { return '<path class="wow-star" style="--d:' + (i * .7) + 's" d="M' + s[0] + "," + (s[1] - 7) + " l2,5 5,2 -5,2 -2,5 -2,-5 -5,-2 5,-2Z" + '" fill="#FFE6A6"/>'; }).join("") + "</svg>";
+    },
+    "cricket-club": function () {
+      return '<svg viewBox="0 0 340 220"><path d="M0,200 Q170,186 340,200" fill="none" stroke="#C9A961" stroke-width="1.2" opacity=".6"/>' +
+        '<g class="wow-stumps" stroke="#E8D5A0" stroke-width="4" stroke-linecap="round"><line x1="268" y1="198" x2="268" y2="128"/><line x1="282" y1="198" x2="282" y2="128"/><line x1="296" y1="198" x2="296" y2="128"/></g>' +
+        '<g class="wow-bails"><rect x="266" y="122" width="16" height="4" rx="2" fill="#FFE6A6"/><rect x="282" y="122" width="16" height="4" rx="2" fill="#FFE6A6"/></g>' +
+        '<path id="wow-ballpath" d="M10,60 Q150,-10 200,150 T282,140" fill="none" stroke="#E8D5A0" stroke-width="1" stroke-dasharray="2 7" opacity=".45"/>' +
+        '<g class="wow-ball" opacity="0"><set attributeName="opacity" to="1" begin="0.8s" fill="freeze"/><animateMotion dur="1.4s" begin="0.8s" fill="freeze" rotate="auto"><mpath href="#wow-ballpath"/></animateMotion>' +
+        '<circle r="11" fill="#B3261E" stroke="#7A1A14"/><path d="M-8,-6 Q0,0 -8,6 M8,-6 Q0,0 8,6" fill="none" stroke="#FFE6D0" stroke-width="1.2"/></g></svg>';
+    },
+    "trekking": function () {
+      return '<svg viewBox="0 0 340 220"><circle class="wow-sun" cx="250" cy="70" r="26" fill="#F2B43A" opacity=".8"/>' +
+        '<path d="M0,200 L70,110 L110,150 L170,60 L230,140 L270,100 L340,200Z" fill="rgba(201,169,97,.12)" stroke="#E8D5A0" stroke-width="1.4" stroke-linejoin="round"/>' +
+        '<path d="M0,210 L60,160 L120,190 L190,130 L260,180 L340,150 L340,220 L0,220Z" fill="rgba(42,31,72,.9)" stroke="#C9A961" stroke-width="1.2" stroke-linejoin="round"/>' +
+        '<path class="wow-trail" d="M40,205 C90,195 100,170 130,165 S150,120 160,100 S168,74 170,62" fill="none" stroke="#FFE6A6" stroke-width="2" stroke-dasharray="4 6" stroke-linecap="round"/>' +
+        '<g class="wow-flag"><line x1="170" y1="62" x2="170" y2="34" stroke="#E8D5A0" stroke-width="1.6"/><path d="M170,34 l22,6 -22,7Z" fill="#E2692B"/></g></svg>';
+    },
+    "tirth-yatra": function () {
+      function shikhar(x, y, s) { return '<path d="M' + (x - 14 * s) + "," + y + " C" + (x - 14 * s) + "," + (y - 18 * s) + " " + (x - 6 * s) + "," + (y - 30 * s) + " " + x + "," + (y - 36 * s) + " C" + (x + 6 * s) + "," + (y - 30 * s) + " " + (x + 14 * s) + "," + (y - 18 * s) + " " + (x + 14 * s) + "," + y + 'Z" fill="rgba(201,169,97,.18)" stroke="#E8D5A0" stroke-width="1.2"/><path d="M' + x + "," + (y - 36 * s) + " l0,-12 l9,4 -9,4" + '" fill="#E2692B" stroke="#E8D5A0" stroke-width=".8"/>'; }
+      return '<svg viewBox="0 0 340 220"><path id="wow-route" d="M30,190 C90,190 80,120 140,120 S220,170 250,110 S300,50 320,60" fill="none" stroke="#E8D5A0" stroke-width="1.6" stroke-dasharray="3 7" stroke-linecap="round" opacity=".8"/>' +
+        shikhar(30, 190, 1) + shikhar(140, 120, 1.1) + shikhar(250, 110, 1) + shikhar(320, 60, 1.3) +
+        '<circle class="wow-traveller" r="6" fill="#FFE6A6"><animateMotion dur="9s" repeatCount="indefinite" rotate="auto"><mpath href="#wow-route"/></animateMotion></circle></svg>';
+    }
+  };
+
+  window.WOW_RENDER = function () { buttons(); moon(); timeline(); progress(); pageHead(); activity(); };
   if (document.readyState !== "loading") setTimeout(window.WOW_RENDER, 0); else document.addEventListener("DOMContentLoaded", function () { setTimeout(window.WOW_RENDER, 0); });
 })();
