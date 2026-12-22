@@ -896,12 +896,6 @@
     /* Bhaktamar path months from the Daan Sheet also appear here as karyakram (see README) */
     bhaktamarEvents().then(function (evs) { if (evs.length) { auto = evs; paint(which0); } });
   }
-  function calCard(c, past) {
-    var type = c.type || "other";
-    return '<article class="event' + (past ? " past" : "") + '">' + dateBadge(c.date) + "<div>" +
-      '<span class="tag tag-' + esc(type) + '">' + esc(t("cal." + type)) + "</span>" +
-      "<h3>" + esc(L(c.title)) + '</h3><p class="meta">' + esc(fullDate(c.date)) + "</p>" + (L(c.note) ? "<p>" + esc(L(c.note)) + "</p>" : "") + "</div></article>";
-  }
   /* ---------- Jain calendar: calculated panchang (js/jain-calendar.js = last / this / next year, made every month by GitHub;
      other years 2026-2099 are read when needed from data/jain-calendar/YYYY.json) + the Sheet tab ---------- */
   var jpYears = {}, jpWant = {};

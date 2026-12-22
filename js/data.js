@@ -96,7 +96,6 @@ window.SITE = {
   social: window.LINKS,
 
   // Mandir logo shown in the menu. To use another picture, upload it to images/ and write its path here.
-  // (images/jain-symbol.svg is the plain Jain symbol, if you ever want it back.)
   logo: "images/mandir-logo.webp",
 
   // Visitor numbers. analyticsId: Google Analytics, private numbers for you (analytics.google.com).
