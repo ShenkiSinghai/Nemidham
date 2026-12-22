@@ -30,10 +30,7 @@
 .hero2.wow-aarti-live .h2-glow { opacity: 1 !important; scale: 1.25; filter: brightness(1.35) saturate(1.2); }
 .hero2.wow-aarti-live .h2-img { filter: drop-shadow(0 0 28px rgba(255, 200, 110, .75)) brightness(1.06); transition: filter 1.2s; }
 
-/* the "done" message and the effects canvas */
-.wow-toast { position: fixed; left: 50%; top: 32vh; z-index: 10030; translate: -50% -14px; opacity: 0; pointer-events: none; padding: .75em 1.4em; border-radius: 999px; white-space: nowrap;
-  background: rgba(20, 13, 38, .92); color: #F3E3B4; border: 1px solid rgba(232, 213, 160, .45); font-size: 1rem; box-shadow: 0 14px 40px -12px rgba(0, 0, 0, .7); transition: opacity .5s, translate .5s var(--ease); }
-.wow-toast.on { opacity: 1; translate: -50% 0; }
+/* the effects canvas (petals, flame trail) */
 #wow-fx { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 10010; pointer-events: none; }
 
 /* ---------- "आज का चंद्रमा" (a night-sky band, same in light and dark mode) ---------- */

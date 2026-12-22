@@ -9,10 +9,10 @@
   function L() { return H.lang === "en" ? "en" : "hi"; }
   function ON(k) { var w = (window.SITE || {}).wow || {}; return w[k] !== false; }
   var TXT = {
-    hi: { aarti: "आरती करें", aartiOn: "आरती हो रही है…", done: "🙏 आरती सम्पन्न · जय जिनेन्द्र", deep: "दीप प्रज्वलित करें", deepAgain: "फिर से दीप जलाएँ", deepDone: "🪔 दीप प्रज्वलित · जय जिनेन्द्र",
+    hi: { aarti: "आरती करें", aartiOn: "आरती हो रही है…", deep: "दीप प्रज्वलित करें", deepAgain: "फिर से दीप जलाएँ",
       moonEye: "आज का चंद्रमा", lit: "चंद्र कला", wax: "बढ़ता चंद्र", wane: "घटता चंद्र", next: "अगली", in: "दिन में", today: "आज", tomorrow: "कल",
       ash: "अष्टमी", chat: "चतुर्दशी", cal: "पूरा कैलेंडर देखें →", tith: ["प्रतिपदा", "द्वितीया", "तृतीया", "चतुर्थी", "पंचमी", "षष्ठी", "सप्तमी", "अष्टमी", "नवमी", "दशमी", "एकादशी", "द्वादशी", "त्रयोदशी", "चतुर्दशी"], sk: ["शुक्ल", "कृष्ण"], pur: "पूर्णिमा", ama: "अमावस्या" },
-    en: { aarti: "Do the aarti", aartiOn: "Aarti in progress…", done: "🙏 Aarti complete · Jai Jinendra", deep: "Light the diyas", deepAgain: "Light them again", deepDone: "🪔 Diyas lit · Jai Jinendra",
+    en: { aarti: "Do the aarti", aartiOn: "Aarti in progress…", deep: "Light the diyas", deepAgain: "Light them again",
       moonEye: "Today's moon", lit: "Moon lit", wax: "waxing", wane: "waning", next: "Next", in: "days away", today: "today", tomorrow: "tomorrow",
       ash: "Ashtami", chat: "Chaturdashi", cal: "See the full calendar →", tith: ["Pratipada", "Dwitiya", "Tritiya", "Chaturthi", "Panchami", "Shashthi", "Saptami", "Ashtami", "Navami", "Dashami", "Ekadashi", "Dwadashi", "Trayodashi", "Chaturdashi"], sk: ["Shukla", "Krishna"], pur: "Purnima", ama: "Amavasya" }
   };
@@ -56,12 +56,9 @@
     for (var i = 0; i < n; i++) add({ kind: "petal", x: Math.random() * innerWidth, y: -20 - Math.random() * innerHeight * .4, vx: (Math.random() - .5) * 1.2, vy: 1 + Math.random() * 1.4, g: .004,
       r: 6 + Math.random() * 6, rot: Math.random() * 6, spin: (Math.random() - .5) * .08, life: 240 + Math.random() * 120, age: 0, fade: true, c: cols[i % cols.length] });
   }
-  function toast(msg) {
-    var t = document.createElement("div"); t.className = "wow-toast"; t.setAttribute("role", "status"); t.textContent = msg; document.body.appendChild(t);
-    requestAnimationFrame(function () { t.classList.add("on"); });
-    setTimeout(function () { t.classList.remove("on"); setTimeout(function () { t.remove(); }, 600); }, 3200);
-  }
-  function toMurti(fig) { var fr = fig.getBoundingClientRect(); if (fr.top < 60 || fr.bottom > innerHeight) scrollTo({ top: scrollY + fr.top - innerHeight * .18, behavior: RM ? "auto" : "smooth" }); }
+
+  /* the murti sits at the top of Home: go back to the very top, where nothing of the menu bar covers it */
+  function toMurti() { if (scrollY > 0) scrollTo({ top: 0, behavior: RM ? "auto" : "smooth" }); }
 
   /* a brass diya drawn in SVG (ids made unique by cls) */
   function diya(w, cls) {
@@ -105,7 +102,7 @@
     spans.forEach(function (sp, i) {
       setTimeout(function () {
         sp.classList.add("lit");
-        if (i === spans.length - 1) setTimeout(function () { petals(innerWidth < 600 ? 50 : 90); toast(T("deepDone")); var s = document.querySelector(".wow-deep-btn span"); if (s) s.textContent = T("deepAgain"); deepBusy = false; }, 500);
+        if (i === spans.length - 1) setTimeout(function () { petals(innerWidth < 600 ? 50 : 90); var s = document.querySelector(".wow-deep-btn span"); if (s) s.textContent = T("deepAgain"); deepBusy = false; }, 500);
       }, 450 + i * (RM ? 150 : 520));
     });
   }
@@ -130,7 +127,7 @@
       keep = false; petals(innerWidth < 600 ? 46 : 80);
       th.classList.remove("on"); setTimeout(function () { th.remove(); }, 700);
       setTimeout(function () { hero.classList.remove("wow-aarti-live"); }, 2600);
-      toast(T("done")); aartiOn = false;
+      aartiOn = false;
       var b = document.querySelector(".wow-arti-btn"); if (b) { b.disabled = false; b.querySelector("span").textContent = T("aarti"); }
     }
   }

@@ -993,7 +993,7 @@ html[lang="hi"] .jc-ht strong { font-family: "Tiro Devanagari Hindi", serif; let
 :root[data-theme="dark"] .dday-tithi a { color: var(--gold-l); }
 /* "Today" line: a small pill under the language / appearance buttons of the menu bar, and in the footer */
 .jt-bar { position: absolute; top: 100%; right: clamp(14px, 2.4vw, 32px); margin-top: 8px; z-index: 2; transition: opacity .3s var(--ease); }
-header.site.scrolled .jt-bar, header.site:has(.nav-toggle[aria-expanded="true"]) .jt-bar, header.site:has(.appearance-menu:not([hidden])) .jt-bar { opacity: 0; visibility: hidden; }
+body.jt-up .jt-bar, header.site.scrolled .jt-bar, header.site:has(.nav-toggle[aria-expanded="true"]) .jt-bar, header.site:has(.appearance-menu:not([hidden])) .jt-bar { opacity: 0; visibility: hidden; }
 .jt-chip { margin: 0; font-size: .92rem; }
 .jt-chip a { display: inline-flex; flex-wrap: wrap; align-items: baseline; gap: 4px; padding: 4px 13px; border-radius: 999px; text-decoration: none; color: #FAF4E4; background: rgba(12, 8, 22, .55); border: 1px solid rgba(232, 213, 160, .4); backdrop-filter: blur(6px); max-width: min(92vw, 520px); }
 .jt-chip a:hover { background: rgba(26, 19, 48, .8); border-color: var(--gold-l); color: #FFFFFF; }

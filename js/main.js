@@ -369,6 +369,8 @@
         want = scrolledOn ? y > 12 : y > 70;
       }
       if (want !== scrolledOn) { scrolledOn = want; h.classList.toggle("scrolled", want); }
+      /* Home: the "Today: tithi" chip shows only at the very top, so it never floats over the murti while scrolling */
+      document.body.classList.toggle("jt-up", isHomePage() && y > 8);
     });
   }
   /* The same decision on every page. Full menu if it fits in one row; if not, first a "tight" version
