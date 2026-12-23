@@ -2727,7 +2727,7 @@
     banner: "*", samay: "home visit daily", dainik: "daily", karyakram: "home karyakram daily",
     suchnayein: "home announcements", yojana: "home yojana", team: "team", niyamitDaan: "daan",
     about: "about", howto: "visit", timeline: "timeline", nearby: "nearby", calendar: "calendar daily",
-    settings: "*", daanDetails: "daan", niyam: "visit", suvidha: "home visit suvidha", gallery: "home gallery"
+    settings: "*", daanDetails: "daan", niyam: "visit", suvidha: "home visit suvidha", gallery: "home gallery activity"
   };
   /* website settings that the Sheet's "Website Settings" tab may change (a copy of data.js is kept to start from each time) */
   var CS_SET_KEYS = ["social", "phone", "whatsapp", "email", "addressLines", "mapLink", "mapEmbed", "heroLine", "heroInvocation", "tagline", "heroPetals", "heroButtons",
