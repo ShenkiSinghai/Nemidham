@@ -801,10 +801,10 @@
     var albId = a.album || a.id, galBtns = ["photos", "videos"].filter(function (k) {
       return galleryList(k).some(function (x) { return x.id === albId; });
     }).map(function (k, i) {
-      return '<a class="btn ' + (i ? "btn-line" : "btn-primary") + '" href="gallery.html?type=' + k + "&album=" + encodeURIComponent(albId) + '">' + esc(t("act.gal_" + k)) + "</a>";
+      return '<a class="btn btn-primary" href="gallery.html?type=' + k + "&album=" + encodeURIComponent(albId) + '"><span aria-hidden="true">' + (k === "photos" ? "📸" : "🎬") + "</span>" + esc(t("act.gal_" + k)) + "</a>";
     }).join("");
-    var gallery = galBtns ? '<section class="card act-sec act-gal c-purple"><h2><span class="ic" aria-hidden="true">📸</span><span>' + esc(t("act.gal_h")) + "</span></h2>" +
-      "<p>" + esc(t("act.gal_p")) + '</p><div class="btn-row">' + galBtns + "</div></section>" : "";
+    /* a small row of buttons near the top (under the slogan line), so it takes little room */
+    var gallery = galBtns ? '<div class="act-gal" role="group" aria-label="' + esc(t("act.gal_h")) + '">' + galBtns + "</div>" : "";
     var formOk = /^https?:\/\//i.test(a.formUrl || "");
     var contact = '<section class="card act-sec act-contact c-green"><h2><span class="ic" aria-hidden="true">🎉</span><span>' + esc(L(a.contactTitle) || t("act.contact_h")) + "</span></h2>" +
       (L(a.contactNote) ? "<p>" + esc(L(a.contactNote)) + "</p>" : "") +
@@ -818,13 +818,13 @@
     var empty = !paras && !list && !facts && !secs;
     var head = (soon ? '<span class="chip chip-soon">' + esc(t("act.soon")) + "</span>" : "") +
       (decor ? '<div class="act-decor" aria-hidden="true">' + decor + "</div>" : "") +
-      (L(a.banner) ? '<p class="act-ribbon">' + esc(L(a.banner)) + "</p>" : "") +
+      (L(a.banner) ? '<p class="act-ribbon">' + esc(L(a.banner)) + "</p>" : "") + gallery +
       (soon && empty ? '<p class="act-soon-text">' + esc(t("act.soon_text")) + "</p>" : "") +
       (facts ? '<dl class="act-facts">' + facts + "</dl>" : "") +
       (paras || list ? '<div class="card act-sec c-gold act-intro">' + paras + list + "</div>" : "");
     host.innerHTML = '<div class="act-page-wrap">' +
       (poster ? '<div class="act-top has-poster">' + poster + '<div class="act-head">' + head + "</div></div>" : '<div class="act-head">' + head + "</div>") +
-      (secs ? '<div class="act-secs">' + secs + "</div>" : "") + gallery + contact + "</div>";
+      (secs ? '<div class="act-secs">' + secs + "</div>" : "") + contact + "</div>";
   }
 
   /* ---------- karyakram + calendar ---------- */

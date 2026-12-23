@@ -573,6 +573,10 @@ html[lang="hi"] .act-sec h2 { font-family: "Tiro Devanagari Hindi", serif; }
 :root[data-theme="dark"] .act-fact:nth-child(2n) { background: linear-gradient(120deg, color-mix(in srgb, #7A47BD 30%, #1B1230), #1B1230); }
 :root[data-theme="dark"] .act-fact:nth-child(3n) { background: linear-gradient(120deg, color-mix(in srgb, #1B93A0 26%, #1B1230), #1B1230); }
 :root[data-theme="dark"] .act-intro { background: linear-gradient(160deg, color-mix(in srgb, #C9A961 24%, #1B1230), #1B1230) !important; }
+/* activity page: small photo / video buttons under the slogan line */
+.act-gal { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.act-gal .btn { flex: 0 0 auto; width: auto; justify-content: center; padding: .6rem 1.25rem; gap: .45rem; letter-spacing: .08em; }
+.act-gal .btn span { font-size: 1.05rem; letter-spacing: 0; }
 .act-contact .call-btn { background: linear-gradient(135deg, #25935A, #1B7A8A); }
 .act-head .chip-soon { background: linear-gradient(90deg, #FFE3A0, #FFC9DA); color: #5A2A00; }
 :root[data-theme="dark"] .act-head .chip-soon { color: #5A2A00; }
