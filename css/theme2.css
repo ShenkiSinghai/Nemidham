@@ -568,8 +568,14 @@ html[lang="hi"] .act-sec h2 { font-family: "Tiro Devanagari Hindi", serif; }
 .act-decor { font-size: 2.3rem; }
 .act-poster a { box-shadow: 0 14px 30px rgba(122, 71, 189, .28); }
 .act-intro { background: linear-gradient(160deg, #FFF6D8, #fffdf8) !important; }
+/* dark mode: the info cards and the intro card get dark tinted backgrounds (their light ones made the light dark-mode text unreadable) */
+:root[data-theme="dark"] .act-fact { background: linear-gradient(120deg, color-mix(in srgb, #E2692B 26%, #1B1230), #1B1230); box-shadow: 0 6px 16px rgba(0, 0, 0, .35); }
+:root[data-theme="dark"] .act-fact:nth-child(2n) { background: linear-gradient(120deg, color-mix(in srgb, #7A47BD 30%, #1B1230), #1B1230); }
+:root[data-theme="dark"] .act-fact:nth-child(3n) { background: linear-gradient(120deg, color-mix(in srgb, #1B93A0 26%, #1B1230), #1B1230); }
+:root[data-theme="dark"] .act-intro { background: linear-gradient(160deg, color-mix(in srgb, #C9A961 24%, #1B1230), #1B1230) !important; }
 .act-contact .call-btn { background: linear-gradient(135deg, #25935A, #1B7A8A); }
 .act-head .chip-soon { background: linear-gradient(90deg, #FFE3A0, #FFC9DA); color: #5A2A00; }
+:root[data-theme="dark"] .act-head .chip-soon { color: #5A2A00; }
 [data-contrast="high"] .act-ribbon { background: #3A1B6B; }
 .act-people li::before, .act-sec .act-people li::before { content: none !important; }
 .card.act-sec::before { display: block; content: ""; position: absolute; inset: 0 0 auto 0; height: 7px; width: auto; background: linear-gradient(90deg, var(--ac), color-mix(in srgb, var(--ac) 45%, #FFD98A)); opacity: 1; transform: none; border-radius: 0; }
