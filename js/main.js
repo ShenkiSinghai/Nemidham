@@ -79,7 +79,7 @@
     return clock + " " + (h >= 12 ? "PM" : "AM");
   }
   function parseDate(iso) { return new Date(iso + "T00:00:00"); }
-  function longDate(iso) { return parseDate(iso).toLocaleDateString(loc(), { day: "numeric", month: "long", year: "numeric" }); }
+  function longDate(iso) { var d = iso ? parseDate(iso) : null; return d && !isNaN(d) ? d.toLocaleDateString(loc(), { day: "numeric", month: "long", year: "numeric" }) : ""; }   /* no / wrong date: nothing (not "Invalid Date") */
   function fullDate(iso) { return parseDate(iso).toLocaleDateString(loc(), { weekday: "long", day: "numeric", month: "long", year: "numeric" }); }
   function rangeText(a, b) {
     try {
@@ -796,6 +796,15 @@
       return "<li><span class=\"act-pn\">" + esc(L(c.name)) + (L(c.role) ? "<small>" + esc(L(c.role)) + "</small>" : "") + "</span>" +
         (c.phone ? '<a class="call-btn" href="' + telHref(c.phone) + '"><span aria-hidden="true">📞</span> ' + esc(c.phone) + "</a>" : "") + "</li>";
     }).join("");
+    /* Photos / videos of this activity: the Gallery album (photos and / or videos) whose id is the activity's id
+       (or the id written in  album: "..."  in data.js). A button appears only for an album that is there and not hidden. */
+    var albId = a.album || a.id, galBtns = ["photos", "videos"].filter(function (k) {
+      return galleryList(k).some(function (x) { return x.id === albId; });
+    }).map(function (k, i) {
+      return '<a class="btn ' + (i ? "btn-line" : "btn-primary") + '" href="gallery.html?type=' + k + "&album=" + encodeURIComponent(albId) + '">' + esc(t("act.gal_" + k)) + "</a>";
+    }).join("");
+    var gallery = galBtns ? '<section class="card act-sec act-gal c-purple"><h2><span class="ic" aria-hidden="true">📸</span><span>' + esc(t("act.gal_h")) + "</span></h2>" +
+      "<p>" + esc(t("act.gal_p")) + '</p><div class="btn-row">' + galBtns + "</div></section>" : "";
     var formOk = /^https?:\/\//i.test(a.formUrl || "");
     var contact = '<section class="card act-sec act-contact c-green"><h2><span class="ic" aria-hidden="true">🎉</span><span>' + esc(L(a.contactTitle) || t("act.contact_h")) + "</span></h2>" +
       (L(a.contactNote) ? "<p>" + esc(L(a.contactNote)) + "</p>" : "") +
@@ -815,7 +824,7 @@
       (paras || list ? '<div class="card act-sec c-gold act-intro">' + paras + list + "</div>" : "");
     host.innerHTML = '<div class="act-page-wrap">' +
       (poster ? '<div class="act-top has-poster">' + poster + '<div class="act-head">' + head + "</div></div>" : '<div class="act-head">' + head + "</div>") +
-      (secs ? '<div class="act-secs">' + secs + "</div>" : "") + contact + "</div>";
+      (secs ? '<div class="act-secs">' + secs + "</div>" : "") + gallery + contact + "</div>";
   }
 
   /* ---------- karyakram + calendar ---------- */
@@ -1062,10 +1071,18 @@
   /* ---------- gallery ---------- */
   var IMG_RE = /\.(jpe?g|png|gif|webp|avif|svg)$/i, VID_RE = /\.(mp4|webm|ogv|m4v|mov)$/i;
 
+  /* An album can sit inside another album: its "parent" is the other album's id (same kind).
+     An album whose parent (or grand-parent) is hidden is hidden too. */
   function galleryList(kind) {
     var G = window.GALLERY || {};
     var oldestFirst = S.albumOrder === "oldest";
-    return vis(G[kind]).slice().sort(function (a, b) {
+    var all = G[kind] || [], byId = {};
+    all.forEach(function (a) { if (a && a.id) byId[a.id] = a; });
+    function shown(a) {
+      for (var k = 0, x = a; x && k < 8; k++) { if (x.hidden) return false; x = x.parent && x.parent !== x.id ? byId[x.parent] : null; }
+      return true;
+    }
+    return vis(all).filter(shown).sort(function (a, b) {
       if ((a.date || "") === (b.date || "")) return 0;
       if (!a.date) return 1;
       if (!b.date) return -1;
@@ -1212,16 +1229,46 @@
     if (kind === "photos") { var n = (a.files || []).length; return n ? t("g.photos", { n: n }) : ""; }
     var v = (a.items || []).length; return v ? t("g.videos", { n: v }) : "";
   }
+  /* albums inside one album (parent = its id); top level = albums with no parent, or whose parent is not in the list */
+  function subAlbums(list, id) { return list.filter(function (a) { return a.parent === id && a.id !== id; }); }
+  function topAlbums(list) {
+    var byId = {}; list.forEach(function (a) { byId[a.id] = a; });
+    return list.filter(function (a) {
+      /* walk up the parents. A loop by mistake (A inside B, B inside A) puts its albums at the top level, so they are not lost */
+      for (var x = a, seen = {}; ; ) {
+        if (!x.parent || x.parent === x.id || !byId[x.parent]) return x === a;
+        seen[x.id] = 1; x = byId[x.parent];
+        if (x === a) return true;
+        if (seen[x.id]) return false;
+      }
+    });
+  }
+  /* an album with no picture of its own takes the cover of its newest inner album; src = the album whose folder to read */
+  function coverSource(a, list, kind, depth) {
+    if (albumCover(a, kind) || (kind === "photos" && a.folder) || (depth || 0) > 6) return a;
+    var subs = subAlbums(list, a.id).sort(function (x, y) { return (y.date || "") < (x.date || "") ? -1 : (y.date || "") > (x.date || "") ? 1 : 0; });   /* newest first */
+    for (var i = 0; i < subs.length; i++) { var c = coverSource(subs[i], list, kind, (depth || 0) + 1); if (albumCover(c, kind) || (kind === "photos" && c.folder)) return c; }
+    return a;
+  }
+  function albumCard(a, list, kind) {
+    var subs = subAlbums(list, a.id), src = coverSource(a, list, kind);
+    var meta = [longDate(a.date), subs.length ? t("g.n_albums", { n: subs.length }) : countText(a, kind)].filter(Boolean).join(" · ");
+    return '<a class="album" data-aid="' + esc(a.id) + '"' + (src !== a ? ' data-src="' + esc(src.id) + '"' : "") + (subs.length ? ' data-group="1"' : "") +
+      ' href="gallery.html?type=' + kind + "&album=" + encodeURIComponent(a.id) + '">' + thumbHtml(albumCover(src, kind)) +
+      '<div class="info"><h3>' + esc(L(a.title)) + '</h3><p class="meta">' + esc(meta) + "</p></div></a>";
+  }
   function thumbHtml(src) { return src ? '<img class="thumb" loading="lazy" alt="" src="' + esc(src) + '" onerror="this.removeAttribute(\'src\')">' : '<span class="thumb"></span>'; }
   /* Albums that only name a folder (no files: line) have no cover or photo count in the data file.
      Read the folder once (cached) and fill the cover picture and the count in afterwards. */
-  function fillAutoAlbums(list, host) {
-    list.forEach(function (a) {
-      if ((a.files && a.files.length) || !a.folder) return;
+  function fillAutoAlbums(list, host, all) {
+    all = all || list;
+    list.forEach(function (card0) {
+      var a = coverSource(card0, all, "photos");
+      if ((a.files && a.files.length) || !a.folder || (a !== card0 && albumCover(a, "photos"))) return;
       albumPhotos(a, function (err, photos) {
         if (!photos || !photos.length) return;
         var card = null, els = host.querySelectorAll("a.album[data-aid]");
-        for (var i = 0; i < els.length; i++) if (els[i].getAttribute("data-aid") === a.id) card = els[i];
+        for (var i = 0; i < els.length; i++) if (els[i].getAttribute("data-aid") === card0.id) card = els[i];
         if (!card) return;
         var th = card.querySelector(".thumb");
         if (th && th.tagName !== "IMG") {
@@ -1231,7 +1278,7 @@
           th.parentNode.replaceChild(img, th);
         }
         var meta = card.querySelector(".meta");
-        if (meta) {
+        if (meta && a === card0 && !card.getAttribute("data-group")) {
           meta.textContent = [longDate(a.date), t("g.photos", { n: photos.length })].filter(Boolean).join(" · ");
         }
       });
@@ -1266,7 +1313,7 @@
       function kindCard(kind, list) {
         var first = list.filter(function (a) { return albumCover(a, kind); })[0];
         return '<a class="album kind" href="gallery.html?type=' + kind + '">' + thumbHtml(first ? albumCover(first, kind) : "") +
-          '<div class="info"><h3>' + esc(t("g." + kind + "_main")) + '</h3><p class="meta">' + esc(t("g." + kind + "_sub")) + " &middot; " + esc(t("g.n_albums", { n: list.length })) + "</p></div></a>";
+          '<div class="info"><h3>' + esc(t("g." + kind + "_main")) + '</h3><p class="meta">' + esc(t("g." + kind + "_sub")) + " &middot; " + esc(t("g.n_albums", { n: topAlbums(list).length })) + "</p></div></a>";
       }
       host.innerHTML = '<div class="albums two">' + kindCard("photos", ph) + kindCard("videos", vd) + "</div>" + channelBlock();
       var firstAuto = ph.filter(function (a) { return a.folder && !albumCover(a, "photos"); })[0];
@@ -1285,37 +1332,45 @@
     var list = galleryList(type);
     var album = id ? list.filter(function (a) { return a.id === id; })[0] : null;
 
-    /* level 2: occasion albums of one kind */
+    /* level 2: occasion albums of one kind (albums inside another album are shown inside it) */
     if (!album) {
       setHead(t("g." + type + "_main"), t("g." + type + "_sub"));
-      host.innerHTML = '<a class="back" href="gallery.html">' + esc(t("g.back_gallery")) + "</a>" + (list.length
-        ? '<div class="albums">' + list.map(function (a) {
-          var meta = [longDate(a.date), countText(a, type)].filter(Boolean).join(" · ");
-          return '<a class="album" data-aid="' + esc(a.id) + '" href="gallery.html?type=' + type + "&album=" + encodeURIComponent(a.id) + '">' + thumbHtml(albumCover(a, type)) +
-            '<div class="info"><h3>' + esc(L(a.title)) + '</h3><p class="meta">' + esc(meta) + "</p></div></a>";
-        }).join("") + "</div>"
+      var tops = topAlbums(list);
+      host.innerHTML = '<a class="back" href="gallery.html">' + esc(t("g.back_gallery")) + "</a>" + (tops.length
+        ? '<div class="albums">' + tops.map(function (a) { return albumCard(a, list, type); }).join("") + "</div>"
         : '<p class="empty">' + esc(t(type === "photos" ? "empty.albums" : "g.none_videos")) + "</p>") + (type === "videos" ? channelBlock() : "");
-      if (type === "photos") fillAutoAlbums(list, host);
+      if (type === "photos") fillAutoAlbums(tops, host, list);
       return;
     }
 
-    /* level 3: one album */
+    /* level 3: one album. If other albums sit inside it, they come first, then its own photos / videos (if any). */
     setHead(L(album.title), [longDate(album.date), L(album.description)].filter(Boolean).join(". "));
-    var back = '<a class="back" href="gallery.html?type=' + type + '">' + esc(t("g.back_" + type)) + "</a>";
-    host.innerHTML = back + '<p class="fine">' + esc(t("g.loading")) + "</p>";
+    var up = album.parent ? list.filter(function (a) { return a.id === album.parent && a.id !== album.id; })[0] : null;
+    var back = up ? '<a class="back" href="gallery.html?type=' + type + "&album=" + encodeURIComponent(up.id) + '">← ' + esc(L(up.title)) + "</a>"
+      : '<a class="back" href="gallery.html?type=' + type + '">' + esc(t("g.back_" + type)) + "</a>";
+    var kids = subAlbums(list, album.id);
+    var kidsHtml = kids.length ? '<div class="albums">' + kids.map(function (a) { return albumCard(a, list, type); }).join("") + "</div>" : "";
+    function done(inner) {
+      host.innerHTML = back + kidsHtml + (inner || (kids.length ? "" : '<p class="empty">' + esc(t("empty.album")) + "</p>"));
+      if (kids.length && type === "photos") fillAutoAlbums(kids, host, list);
+    }
+    var ownPhotos = type === "photos" && (album.folder || (album.files || []).length);
+    var ownVideos = type === "videos" && (album.folder || (album.items || []).length);
+    if (kids.length && !ownPhotos && !ownVideos) { done(""); return; }
+    host.innerHTML = back + kidsHtml + '<p class="fine">' + esc(t("g.loading")) + "</p>";
     if (type === "photos") {
       albumPhotos(album, function (err, photos) {
-        if (!photos.length) { host.innerHTML = back + '<p class="empty">' + esc(t(err ? "g.loadfail" : "empty.album")) + "</p>"; return; }
-        host.innerHTML = back + '<div class="photos">' + photos.map(function (p, i) {
+        if (!photos.length) { done(kids.length ? "" : '<p class="empty">' + esc(t(err ? "g.loadfail" : "empty.album")) + "</p>"); return; }
+        done('<div class="photos">' + photos.map(function (p, i) {
           return '<button class="photo" type="button" data-i="' + i + '" aria-label="' + esc(t("g.open", { n: i + 1 })) + '"><img loading="lazy" alt="' + esc(L(p.caption) || L(album.title)) + '" src="' + esc(p.src) + '"></button>';
-        }).join("") + "</div>";
+        }).join("") + "</div>");
         $$(".photo", host).forEach(function (b) {
           b.addEventListener("click", function () { openLightbox(photos, parseInt(b.getAttribute("data-i"), 10)); });
         });
       });
     } else {
       albumVideos(album, function (err, items) {
-        host.innerHTML = back + (items.length ? '<div class="videos">' + items.map(videoBlock).join("") + "</div>" : '<p class="empty">' + esc(t(err ? "g.loadfail" : "empty.album")) + "</p>");
+        done(items.length ? '<div class="videos">' + items.map(videoBlock).join("") + "</div>" : (kids.length ? "" : '<p class="empty">' + esc(t(err ? "g.loadfail" : "empty.album")) + "</p>"));
       });
     }
   }
@@ -1331,7 +1386,11 @@
   function allPhotos(cb) {
     var SS = S.slideshow || {};
     var albums = galleryList("photos").filter(function (x) { return (x.files || []).length || x.folder; });
-    if (SS.source && SS.source !== "all") albums = albums.filter(function (a) { return a.id === SS.source; });
+    if (SS.source && SS.source !== "all") {
+      var all = galleryList("photos"), want = {}; want[SS.source] = 1;
+      for (var k = 0; k < 6; k++) all.forEach(function (a) { if (a.parent && want[a.parent]) want[a.id] = 1; });   /* plus the albums inside it */
+      albums = albums.filter(function (a) { return want[a.id]; });
+    }
     if (!albums.length) { cb([]); return; }
     var out = [], left = albums.length;
     albums.forEach(function (a) {
@@ -2865,7 +2924,8 @@
       rows.forEach(function (r) {
         var kind = /^(v|वी)/i.test(csClean(r.kind)) ? "videos" : "photos";
         var a = { id: csClean(r.id), hidden: csYes(r.hidden), date: csDate(r.date) || csClean(r.date), title: csTx(r, "title"), description: csTx(r, "description"),
-          folder: csGalleryFolder(r.folder), fromSheet: true };
+          folder: csGalleryFolder(r.folder), parent: csClean(r.parent), fromSheet: true };
+        if (!a.parent) delete a.parent;
         var cv = csClean(r.cover); if (cv) a.cover = /^(https?:)?\/\//i.test(cv) || cv.indexOf("/") >= 0 ? cv : (a.folder ? a.folder + "/" + cv : csImg(cv));
         var fl = csList(r.files); if (fl.length) a.files = fl;
         if (kind === "videos") {
@@ -3027,7 +3087,7 @@
     }
     return out;
   }
-  function csGalleryFolder(v) { v = csClean(v).replace(/^\/+|\/+$/g, ""); return !v || v.indexOf("/") >= 0 || /^https?:/i.test(v) ? v : "images/gallery/" + v; }
+  function csGalleryFolder(v) { v = csClean(v).replace(/^\.?\/+|\/+$/g, ""); return !v || /^images\//i.test(v) || /^https?:/i.test(v) ? v : "images/gallery/" + v; }
   /* Aas-Paas: a Sheet tab (group) with the same id as a data.js group takes its place; a tab with no visible card is hidden */
   function csNearby(base, groups) {
     if (base && !Array.isArray(base)) base = ["mandirs", "tirths"].map(function (k) { return { id: k, title: { hi: (UIX.hi || {})["nb." + k] || k, en: (UIX.en || {})["nb." + k] || k }, items: base[k] || [] }; });   /* old data.js format { mandirs: [], tirths: [] } */

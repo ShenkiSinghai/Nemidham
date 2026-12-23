@@ -81,7 +81,7 @@ window.UI = {
     "y.target": "लक्ष्य", "y.raised": "अब तक",
 
     "y.common_contact": "जानकारी के लिए संपर्क करें", "y.common_daan": "योजनाओं के लिए दान करें", "y.form": "अपनी रुचि दर्ज करें",
-    "nav.activities": "गतिविधियाँ", "act.soon": "जल्द आ रहा है", "act.soon_text": "इस गतिविधि की पूरी जानकारी जल्द यहाँ जोड़ी जाएगी। हमसे जुड़े रहें।",
+    "nav.activities": "गतिविधियाँ", "act.soon": "जल्द आ रहा है", "act.gal_h": "फ़ोटो और वीडियो", "act.gal_p": "हमारे पिछले कार्यक्रमों की यादें, तारीख़ के हिसाब से एल्बम में।", "act.gal_photos": "फ़ोटो देखें", "act.gal_videos": "वीडियो देखें", "act.soon_text": "इस गतिविधि की पूरी जानकारी जल्द यहाँ जोड़ी जाएगी। हमसे जुड़े रहें।",
     "act.none": "गतिविधियों की जानकारी जल्द जोड़ी जाएगी।", "act.contact_h": "संपर्क करें", "act.poster_hint": "पूरा पोस्टर देखने के लिए तस्वीर पर दबाएँ",
     "p.activity.h1": "गतिविधियाँ", "p.activity.lead": "नेमिधाम परिवार की क्लब, यात्राएँ और अन्य गतिविधियाँ।",
     "y.intro": "मंदिर बना हुआ है और उसका विकास जारी है। नीचे उन कामों की सूची है जिनमें हमें आपका सहयोग चाहिए।",
@@ -197,7 +197,7 @@ window.UI = {
     "y.target": "Target", "y.raised": "Raised so far",
 
     "y.common_contact": "Contact us for details", "y.common_daan": "Give daan for the yojanayen", "y.form": "Submit your interest",
-    "nav.activities": "Activities", "act.soon": "Coming soon", "act.soon_text": "Full details of this activity will be added here soon. Stay connected.",
+    "nav.activities": "Activities", "act.soon": "Coming soon", "act.gal_h": "Photos and videos", "act.gal_p": "Memories of our past events, in albums by date.", "act.gal_photos": "See photos", "act.gal_videos": "Watch videos", "act.soon_text": "Full details of this activity will be added here soon. Stay connected.",
     "act.none": "Activity details will be added soon.", "act.contact_h": "Contact", "act.poster_hint": "Tap the picture to see the full poster",
     "p.activity.h1": "Activities", "p.activity.lead": "Clubs, yatras and other activities of the Nemidham family.",
     "y.intro": "The mandir is built and still growing. These are the works we are asking for your support on.",

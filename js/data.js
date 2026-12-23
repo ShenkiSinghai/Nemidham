@@ -325,7 +325,9 @@ window.YOJANA_PAGE = {
    contacts    people to call: { name: {hi,en}, role: {hi,en}, phone: "+91 98765 43210" }.
                If there are none, a "Contact us" button to the Team page is shown instead.
    contactTitle  heading of the contact box (default "Contact").     contactNote   one line above the contact people.
-   formUrl     optional Google Form link. Paste it between the quotes and a button appears. formText = its words.  */
+   formUrl     optional Google Form link. Paste it between the quotes and a button appears. formText = its words.
+   album       optional. The page shows "See photos" / "Watch videos" buttons when the Google Sheet tab "Gallery" has an album
+               (photos and / or videos) whose id is this activity's id (e.g. cricket-club). To use another album write  album: "its-id",  */
 window.ACTIVITIES = [
   {
     id: "cricket-club", page: "cricket-club.html", comingSoon: false,
@@ -683,6 +685,7 @@ window.CALENDAR = [
 //       delete the files line         then the site reads the folder by itself, you only upload photos.
 //     The page gallery-helper.html writes the block for you.
 //  hidden: true  hides an album without deleting it.
+//  parent: "cricket-club"  puts this album INSIDE the album with id cricket-club (same kind). Album in album = a sub-album.
 //  cover: "images/gallery/diwali-2026/1.jpg"  is the picture shown on the album card (optional).
 //
 // TO ADD VIDEOS to a video album, list them in items:
