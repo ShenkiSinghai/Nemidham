@@ -136,7 +136,7 @@ window.UI = {
     "nav.gallery": "Gallery", "nav.about": "About us", "nav.about_mandir": "About the mandir",
     "nav.team": "Team", "nav.dharmshala": "Dharmshala",
     "p.suvidha.h1": "Facilities", "p.suvidha.lead": "What is available for you at the mandir.", "suvidha.none": "Details of the facilities will be added soon.", "home.suvidha_btn": "See facilities",
-    "d.bhaktamber": "Bhaktamber path: monthly punyarjak ({year})", "d.bh_month": "Month", "d.bh_date": "Date of the path", "d.bh_name": "Punyarjak family", "d.bh_open": "Open for now, you can give your name", "soon": "Coming soon",
+    "d.bhaktamber": "Bhaktamar path: monthly punyarjak ({year})", "d.bh_month": "Month", "d.bh_date": "Date of the path", "d.bh_name": "Punyarjak family", "d.bh_open": "Open for now, you can give your name", "soon": "Coming soon",
     "nav.daan": "Daan", "nav.visit": "Visit",
     "banner.more": "Learn more",
 
@@ -156,7 +156,7 @@ window.UI = {
     "home.daan_p": "Support the yojanayen and daily pooja by UPI, bank transfer or at the mandir.",
     "home.daan_btn": "How to give daan",
     "home.visit_h": "Visit the mandir", "home.visit_p": "Find the address, map and how to reach us.",
-    "home.visit_btn": "How to reach and contact",
+    "home.visit_btn": "Directions & contact",
     "details": "See details",
 
     "empty.notices": "No announcements right now.",

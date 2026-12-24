@@ -496,8 +496,6 @@ html[lang="hi"] .btn { line-height: 1.5; }
 .foot-grid { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: flex-start; gap: 16px 40px; }
 .foot-name { font-size: 1.2rem; }
 .foot-addr { margin: .3em 0 0; font-size: .95rem; }
-.foot-links { display: flex; flex-wrap: wrap; gap: 6px 18px; }
-footer.site .foot-links li { margin: 0; }
 .legal { margin-top: 18px; padding-top: 12px; font-size: .85rem; }
 .mark { object-fit: cover; }
 
@@ -623,7 +621,7 @@ nav a small { background: var(--mist); color: var(--ink-2); border-radius: 999px
 .act-pn small { display: block; color: var(--muted); font-weight: 400; font-size: .86rem; }
 .call-btn { display: inline-flex; align-items: center; gap: 8px; padding: 9px 18px; border-radius: 999px; background: var(--ac, var(--btn-gold)); color: #fff; font-weight: 700; text-decoration: none; }
 .call-btn:hover { filter: brightness(1.08); color: #fff; }
-.y-common { margin: 4px 0 22px; }
+.y-common { margin: 16px 0 22px; }   /* a little room under the intro line */
 
 /* ---------- Punyarjak table: rows stay aligned; on phones each row is date + category, then the name ---------- */
 .prow .pd-in { display: inline-flex; align-items: center; gap: 10px; white-space: nowrap; }
